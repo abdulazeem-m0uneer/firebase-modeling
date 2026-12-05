@@ -1,22 +1,53 @@
 {
   "name": "firebase-modeling",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Get firebase/firestore db schema",
-  "main": "test.js",
-  "keywords": ["firebase", "firestore", "get model", "get schema", "no pains"],
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "bin": {
+    "firebase-modeling": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc",
+    "prepare": "npm run build",
+    "start": "node dist/src/cli.js",
+    "lint": "eslint . && tsc --noEmit",
+    "test": "npm run build && node --test \"dist/test/unit/*.test.js\"",
+    "test:emulator": "npm run build && firebase emulators:exec --only firestore --project demo-schema \"node --test --test-concurrency=1 \\\"dist/test/emulator/*.test.js\\\"\""
+  },
+  "keywords": [
+    "firebase",
+    "firestore",
+    "get model",
+    "get schema",
+    "no pains"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/poode/firebase-modeling.git"
+    "url": "git+https://github.com/abdulazeem-m0uneer/firebase-modeling.git"
   },
   "author": "Abdulazeem Mohammed <eng.abdul.azeem@gmail.com>",
   "bugs": {
-    "url": "https://github.com/poode/firebase-modeling/issues"
+    "url": "https://github.com/abdulazeem-m0uneer/firebase-modeling/issues"
   },
-  "homepage": "https://github.com/poode/firebase-modeling#readme",
+  "homepage": "https://github.com/abdulazeem-m0uneer/firebase-modeling#readme",
   "license": "MIT",
   "dependencies": {
-    "dotenv": "^16.0.1",
-    "firebase-admin": "^6.5.1",
-    "lodash": "^4.17.21"
+    "firebase-admin": "^14.5.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
+    "firebase-tools": "^15.38.1",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0"
   }
 }
