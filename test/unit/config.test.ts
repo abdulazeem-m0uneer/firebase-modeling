@@ -24,16 +24,16 @@ describe('config', () => {
     });
   });
 
-  it('takes credentials from either variable, the standard one first', () => {
+  it('uses the legacy service account variable unless the standard one is set', () => {
     assert.equal(parseConfig([], { adminsdkJSONFullPath: '/old.json' }).credentialsPath, '/old.json');
     assert.equal(
       parseConfig([], { adminsdkJSONFullPath: '/old.json', GOOGLE_APPLICATION_CREDENTIALS: '/new.json' }).credentialsPath,
-      '/new.json',
+      undefined,
     );
   });
 
   it('ignores credentials when the emulator is set', () => {
-    assert.equal(parseConfig([], { ...emulator, GOOGLE_APPLICATION_CREDENTIALS: '/k.json' }).credentialsPath, undefined);
+    assert.equal(parseConfig([], { ...emulator, adminsdkJSONFullPath: '/k.json' }).credentialsPath, undefined);
   });
 
   it('needs a project for the emulator', () => {

@@ -112,13 +112,18 @@ describe('against the Firestore emulator', () => {
 
   it('CLI writes schema.json and leaves the database unchanged', async () => {
     await seedTree();
-    const snapshot = async () => JSON.stringify((await db.collectionGroup('testSubCollection').get()).docs.map((d) => [d.ref.path, d.data()]));
+    const snapshot = async () => {
+      const groups = ['testCollection', 'testSubCollection', 'anotherSubCollection', 'subOfSubCollection'];
+      const found = await Promise.all(groups.map((group) => db.collectionGroup(group).get()));
+      return found.flatMap((query) => query.docs.map((d) => `${d.ref.path}@${d.updateTime.toMillis()}`));
+    };
     const original = await snapshot();
+    assert.equal(original.length, 5);
     const out = path.join(dir, 'schema.json');
-    const { stdout } = await run(process.execPath, [cli, '--project', projectId, '--out', out]);
+    const { stdout } = await run(process.execPath, [cli, '--project', projectId, '--out', out], { cwd: dir });
     assert.deepEqual(JSON.parse(await readFile(out, 'utf8')), expectedTree);
     assert.match(stdout, /4 collection paths/);
-    assert.equal(await snapshot(), original);
+    assert.deepEqual(await snapshot(), original);
     assert.deepEqual(await readdir(dir), ['schema.json']);
   });
 
@@ -127,6 +132,7 @@ describe('against the Firestore emulator', () => {
     await writeFile(out, 'previous');
     await assert.rejects(
       run(process.execPath, [cli, '--project', projectId, '--out', out], {
+        cwd: dir,
         env: { ...process.env, FIRESTORE_EMULATOR_HOST: '127.0.0.1:1' },
         timeout: 90_000,
       }),
@@ -139,14 +145,14 @@ describe('against the Firestore emulator', () => {
     const target = await mkdtemp(path.join(dir, 'out-'));
     await writeFile(path.join(target, 'keep'), '');
     const before = await readdir(dir);
-    await assert.rejects(run(process.execPath, [cli, '--project', projectId, '--out', target]));
+    await assert.rejects(run(process.execPath, [cli, '--project', projectId, '--out', target], { cwd: dir }));
     assert.deepEqual(await readdir(dir), before);
     await access(path.join(target, 'keep'));
   });
 
   it('CLI reports a bad flag without a stack trace', async () => {
     await assert.rejects(
-      run(process.execPath, [cli, '--limit', 'zero']),
+      run(process.execPath, [cli, '--limit', 'zero'], { cwd: dir }),
       (error: { stderr: string }) => /--limit must be/.test(error.stderr) && !/\n\s+at /.test(error.stderr),
     );
   });
