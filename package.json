@@ -31,13 +31,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/poode/firebase-modeling.git"
+    "url": "git+https://github.com/abdulazeem-m0uneer/firebase-modeling.git"
   },
   "author": "Abdulazeem Mohammed <eng.abdul.azeem@gmail.com>",
   "bugs": {
-    "url": "https://github.com/poode/firebase-modeling/issues"
+    "url": "https://github.com/abdulazeem-m0uneer/firebase-modeling/issues"
   },
-  "homepage": "https://github.com/poode/firebase-modeling#readme",
+  "homepage": "https://github.com/abdulazeem-m0uneer/firebase-modeling#readme",
   "license": "MIT",
   "dependencies": {
     "firebase-admin": "^14.5.1"
