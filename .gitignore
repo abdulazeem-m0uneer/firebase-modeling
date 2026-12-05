@@ -1,11 +1,13 @@
+node_modules
+dist
 .env
+.vscode
+test.js
+*.log
 pathSchema*
 **/**.txt
-node_modules
 *Path.json
 *Paths.json
 *.bk.json
-.vscode
-test.js
 *Schema.json
 *schema.json
